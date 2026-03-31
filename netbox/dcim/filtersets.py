@@ -207,6 +207,10 @@ class SiteFilterSet(PrimaryModelFilterSet, TenancyFilterSet, ContactModelFilterS
         label=_('AS (ID)'),
     )
     time_zone = MultiValueCharFilter()
+    has_coordinates = django_filters.BooleanFilter(
+        method='_has_coordinates',
+        label=_('Has coordinates'),
+    )
 
     class Meta:
         model = Site
@@ -228,6 +232,12 @@ class SiteFilterSet(PrimaryModelFilterSet, TenancyFilterSet, ContactModelFilterS
         except ValueError:
             pass
         return queryset.filter(qs_filter).distinct()
+
+    def _has_coordinates(self, queryset, name, value):
+        params = Q(latitude__isnull=False) & Q(longitude__isnull=False)
+        if value:
+            return queryset.filter(params)
+        return queryset.exclude(params)
 
 
 @register_filterset

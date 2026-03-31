@@ -307,8 +307,6 @@ class SiteTestCase(TestCase, ChangeLoggedFilterSetTests):
                 tenant=tenants[2],
                 status=SiteStatusChoices.STATUS_RETIRED,
                 facility='Facility 3',
-                latitude=30,
-                longitude=30,
             ),
         )
         Site.objects.bulk_create(sites)
@@ -348,6 +346,12 @@ class SiteTestCase(TestCase, ChangeLoggedFilterSetTests):
     def test_longitude(self):
         params = {'longitude': [10, 20]}
         self.assertEqual(self.filterset(params, self.queryset).qs.count(), 2)
+
+    def test_has_coordinates(self):
+        params = {'has_coordinates': 'true'}
+        self.assertEqual(self.filterset(params, self.queryset).qs.count(), 2)
+        params = {'has_coordinates': 'false'}
+        self.assertEqual(self.filterset(params, self.queryset).qs.count(), 1)
 
     def test_description(self):
         params = {'description': ['foobar1', 'foobar2']}
